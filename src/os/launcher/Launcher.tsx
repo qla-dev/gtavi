@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Sun, CloudRain, Lock, Sparkles, Navigation } from 'lucide-react';
 import { useOSStore } from '../../store/useOSStore';
-import { GTAOSStatusBar } from '../components/GTAOSStatusBar';
-import { GTAOSDynamicIsland } from '../components/GTAOSDynamicIsland';
 import { GTAOSAppIcon } from '../components/GTAOSAppIcon';
 import { AppId } from '../../types';
 
@@ -64,10 +62,6 @@ export const Launcher: React.FC = () => {
       {/* Atmospheric Vice City Sunset / Midnight Mesh Vignette */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#101025]/50 via-transparent to-[#101025]/85 pointer-events-none" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(255,79,145,0.15),transparent_60%)] pointer-events-none" />
-
-      {/* Dynamic Island and Status Bar */}
-      <GTAOSStatusBar />
-      <GTAOSDynamicIsland />
 
       {/* Main Home Screen Scrollable Area */}
       <div className="relative z-10 flex-1 flex flex-col px-4 pt-3 pb-2 overflow-y-auto no-scrollbar space-y-4">

@@ -41,6 +41,10 @@ export const SettingsApp: React.FC = () => {
       />
 
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5 no-scrollbar">
+        <div className="flex flex-col items-center gap-2 py-4">
+          <img src={`${import.meta.env.BASE_URL}assets/gta-phone-logo.png`} alt="GTA VI Phone logo" className="w-20 h-20 rounded-2xl" />
+          <span className="font-bold text-lg">GTA VI Phone</span>
+        </div>
         {/* Leonida Driver's License / Outlaw Profile Card */}
         <div className="p-4 rounded-3xl bg-gradient-to-br from-[#221845] to-[#161030] border border-pink-500/30 shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-pink-500/10 rounded-full blur-2xl pointer-events-none" />
@@ -189,6 +193,11 @@ export const SettingsApp: React.FC = () => {
         </div>
 
         {/* Reset State Button */}
+        <div className="rounded-2xl bg-[#1A1438] p-4 space-y-3 text-sm">
+          <a className="block text-pink-300" href={`${import.meta.env.BASE_URL}eula.html`}>End User License Agreement</a>
+          <a className="block text-pink-300" href={`${import.meta.env.BASE_URL}privacy.html`}>Privacy Policy</a>
+          <a className="block text-white/60" href="mailto:gta@qla.dev">gta@qla.dev</a>
+        </div>
         <div className="pt-2 pb-6">
           <GTAOSButton
             fullWidth

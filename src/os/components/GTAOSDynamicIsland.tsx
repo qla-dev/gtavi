@@ -14,7 +14,7 @@ export const GTAOSDynamicIsland: React.FC = () => {
   // If there's an active notification
   if (activeNotification) {
     return (
-      <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm animate-in fade-in slide-in-from-top-4 duration-200">
+      <div className="absolute left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm animate-in fade-in slide-in-from-top-4 duration-200" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.5rem)' }}>
         <div
           onClick={() => {
             launchApp(activeNotification.appId);
@@ -51,7 +51,7 @@ export const GTAOSDynamicIsland: React.FC = () => {
   // Active call pill
   if (activeCall) {
     return (
-      <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 w-auto min-w-[210px] animate-in fade-in duration-200">
+      <div className="absolute left-1/2 -translate-x-1/2 z-50 w-auto min-w-[210px] animate-in fade-in duration-200" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.5rem)' }}>
         <div
           onClick={() => launchApp('contacts')}
           className="bg-[#140E26]/95 border border-emerald-500/40 rounded-full py-1.5 px-3.5 shadow-2xl flex items-center justify-between cursor-pointer space-x-3 text-white backdrop-blur-xl"
@@ -82,7 +82,7 @@ export const GTAOSDynamicIsland: React.FC = () => {
   // Active GPS Waypoint pill
   if (activeWaypoint) {
     return (
-      <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 w-auto min-w-[220px] animate-in fade-in duration-200">
+      <div className="absolute left-1/2 -translate-x-1/2 z-50 w-auto min-w-[220px] animate-in fade-in duration-200" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.5rem)' }}>
         <div
           onClick={() => launchApp('maps')}
           className="bg-[#10142C]/95 border border-cyan-500/40 rounded-full py-1.5 px-3.5 shadow-2xl flex items-center justify-between cursor-pointer space-x-3 text-white backdrop-blur-xl"
@@ -110,7 +110,7 @@ export const GTAOSDynamicIsland: React.FC = () => {
 
   // Default sleek camera notch
   return (
-    <div className="absolute top-2 left-1/2 -translate-x-1/2 z-40">
+    <div className="absolute left-1/2 -translate-x-1/2 z-40" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 0.5rem)' }}>
       <div className="h-5 w-24 bg-black/85 rounded-full flex items-center justify-center px-2 space-x-2 border border-white/5">
         <div className="w-2.5 h-2.5 rounded-full bg-[#121629] border border-white/10" />
         <div className="w-1.5 h-1.5 rounded-full bg-[#0a0d1a]" />

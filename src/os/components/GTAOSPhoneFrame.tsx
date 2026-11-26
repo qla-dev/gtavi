@@ -48,7 +48,7 @@ export const GTAOSPhoneFrame: React.FC<PhoneFrameProps> = ({ children }) => {
           {/* Bottom Home Indicator Gesture Bar */}
           <div
             onClick={closeApp}
-            className="w-full h-6 shrink-0 flex items-center justify-center cursor-pointer bg-gradient-to-t from-[#101025]/80 to-transparent z-40 group hover:opacity-100 transition-opacity"
+            className="w-full h-6 shrink-0 flex items-center justify-center cursor-pointer bg-gradient-to-t from-[#101025]/80 to-transparent z-40 group hover:opacity-100 transition-opacity safe-area-bottom"
             title="Click or tap to go Home"
           >
             <div

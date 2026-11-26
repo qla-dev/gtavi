@@ -12,6 +12,8 @@ import { ContactsApp } from '../../apps/contacts/ContactsApp';
 import { NewsApp } from '../../apps/news/NewsApp';
 import { AICopilotApp } from '../../apps/ai/AICopilotApp';
 import { SettingsApp } from '../../apps/settings/SettingsApp';
+import { GTAOSStatusBar } from '../components/GTAOSStatusBar';
+import { GTAOSDynamicIsland } from '../components/GTAOSDynamicIsland';
 
 export const AppRouter: React.FC = () => {
   const activeApp = useOSStore((s) => s.activeApp);
@@ -45,9 +47,13 @@ export const AppRouter: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full h-full overflow-hidden">
+    <div className="relative w-full h-full overflow-hidden flex flex-col">
+      {/* Global Status Bar & Dynamic Island */}
+      <GTAOSStatusBar />
+      <GTAOSDynamicIsland />
+
       {/* Active Application / Launcher */}
-      <div className="w-full h-full animate-in fade-in zoom-in-95 duration-200">
+      <div className="flex-1 w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         {renderActiveApp()}
       </div>
 

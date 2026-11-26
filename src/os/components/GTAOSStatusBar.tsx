@@ -22,9 +22,10 @@ export const GTAOSStatusBar: React.FC<StatusBarProps> = ({ variant = 'transparen
 
   return (
     <div
-      className={`w-full px-5 pt-3 pb-1.5 flex items-center justify-between text-xs z-40 transition-colors select-none ${
+      className={`w-full px-5 pb-1.5 flex items-center justify-between text-xs z-40 transition-colors select-none shrink-0 ${
         variant === 'dark' ? 'bg-[#101025]/90 backdrop-blur-md text-white' : 'text-white'
       }`}
+      style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)' }}
     >
       {/* Left: Time & Carrier */}
       <div className="flex items-center space-x-2">
