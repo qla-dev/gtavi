@@ -8,6 +8,10 @@ ini_set('output_buffering', '0');
 ini_set('zlib.output_compression', '0');
 
 $baseDir = __DIR__;
+$parentDir = dirname($baseDir);
+$publishDir = basename($baseDir) === 'web' && basename($parentDir) === 'gta-vi-ai-companion'
+    ? $parentDir
+    : $baseDir;
 
 if (PHP_SAPI !== 'cli') {
     header('Content-Type: text/plain; charset=utf-8');
@@ -134,14 +138,16 @@ $nodeBinDir = dirname($npm);
 $currentPath = (string) (getenv('PATH') ?: '/usr/local/bin:/usr/bin:/bin');
 putenv('PATH='.$nodeBinDir.PATH_SEPARATOR.$currentPath);
 $npmCommand = escapeshellarg($npm);
+$publishTarget = escapeshellarg($publishDir.'/.');
+$publishHtaccess = escapeshellarg($publishDir.'/.htaccess');
 
 $commands = [
     ['label' => 'Cleaning untracked files', 'command' => 'git checkout -- . && git clean -fd'],
     ['label' => 'Pulling latest GTA VI code', 'command' => 'git pull --ff-only'],
     ['label' => 'Installing dependencies', 'command' => $npmCommand.' install --no-audit --no-fund --legacy-peer-deps'],
     ['label' => 'Building GTA VI app', 'command' => $npmCommand.' run build'],
-    ['label' => 'Deploying build output', 'command' => 'cp -af dist/. .'],
-    ['label' => 'Installing .htaccess for SPA routing', 'command' => 'cp -f deploy.htaccess .htaccess'],
+    ['label' => 'Deploying build output', 'command' => 'cp -af dist/. '.$publishTarget],
+    ['label' => 'Installing .htaccess for SPA routing', 'command' => 'cp -f deploy.htaccess '.$publishHtaccess],
 ];
 
 $startedAt = time();
