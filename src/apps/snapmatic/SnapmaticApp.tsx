@@ -91,7 +91,7 @@ export const SnapmaticApp: React.FC = () => {
     <div className="relative w-full h-full flex flex-col bg-[#0B0918] text-white overflow-hidden select-none">
       {/* Header */}
       <GTAOSHeader
-        title="Snapmatic"
+        title="Camera"
         subtitle={mode === 'camera' ? 'Live Viewfinder' : `${captures.length} Photos Captured`}
         accentColor="#FF4F91"
         rightAction={
@@ -275,7 +275,7 @@ export const SnapmaticApp: React.FC = () => {
       {activePhoto && (
         <div className="fixed inset-0 z-50 flex flex-col bg-black/95 backdrop-blur-xl animate-in fade-in duration-200">
           <GTAOSHeader
-            title="Snapmatic Preview"
+            title="Photo preview"
             subtitle={activePhoto.location}
             showBack={true}
             onBack={() => setActivePhoto(null)}

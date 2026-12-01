@@ -7,7 +7,7 @@ import { GarageApp } from '../../apps/garage/GarageApp';
 import { SnapmaticApp } from '../../apps/snapmatic/SnapmaticApp';
 import { SocialApp } from '../../apps/social/SocialApp';
 import { PropertiesApp } from '../../apps/properties/PropertiesApp';
-import { ChecklistApp } from '../../apps/checklist/ChecklistApp';
+import { StoryMissionsApp } from '../../apps/checklist/StoryMissionsApp';
 import { ContactsApp } from '../../apps/contacts/ContactsApp';
 import { NewsApp } from '../../apps/news/NewsApp';
 import { AICopilotApp } from '../../apps/ai/AICopilotApp';
@@ -32,7 +32,7 @@ export const AppRouter: React.FC = () => {
       case 'properties':
         return <PropertiesApp />;
       case 'checklist':
-        return <ChecklistApp />;
+        return <StoryMissionsApp />;
       case 'contacts':
         return <ContactsApp />;
       case 'news':

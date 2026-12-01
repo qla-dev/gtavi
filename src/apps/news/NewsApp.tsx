@@ -61,8 +61,7 @@ export const NewsApp: React.FC = () => {
     <div className="relative w-full h-full flex flex-col bg-[#120808] text-white overflow-hidden select-none">
       {/* Header */}
       <GTAOSHeader
-        title="Weazel News"
-        subtitle="Confirming Your Prejudices Live"
+        title="News"
         accentColor="#EF4444"
       />
 

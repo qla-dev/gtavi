@@ -277,13 +277,14 @@ export const useOSStore = create<OSState>((set, get) => {
         region: 'Personal Atlas Notes',
         x,
         y,
+        grid: 'leonida',
         description: description || 'User custom marked waypoint.',
         notes: notes || undefined,
         image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
         discovered: true,
         isFavorite: true,
         threatLevel: 'Low',
-        coordinates: { x: Math.round((x - 50) * 80), y: Math.round((50 - y) * 80), z: 10 }
+        coordinates: { x: Math.round(x * 327.68 - 16384), y: Math.round(16384 - y * 327.68), z: 0 }
       };
 
       set((state) => {

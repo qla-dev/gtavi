@@ -45,6 +45,8 @@ export interface MapLocation {
   region?: string;
   x: number; // 0-100% on map coordinate grid
   y: number; // 0-100%
+  grid?: 'leonida';
+  sourceKind?: string;
   description?: string;
   image?: string;
   discovered?: boolean;

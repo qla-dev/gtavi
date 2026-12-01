@@ -111,8 +111,8 @@ export const ContactsApp: React.FC = () => {
     <div className="relative w-full h-full flex flex-col bg-[#0F0D24] text-white overflow-hidden select-none">
       {/* Header */}
       <GTAOSHeader
-        title="Messages"
-        subtitle={`${contacts.length} Syndicate Entries`}
+        title="WhatUp"
+        subtitle={`${contacts.length} conversations`}
         accentColor="#10B981"
       />
 

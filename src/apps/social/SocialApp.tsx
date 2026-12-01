@@ -47,14 +47,14 @@ export const SocialApp: React.FC = () => {
     <div className="relative w-full h-full flex flex-col bg-[#0F0D24] text-white overflow-hidden select-none">
       {/* Header */}
       <GTAOSHeader
-        title="Bleeter"
+        title="Snapmatic"
         subtitle="Vice City Trending Feed"
         accentColor="#FF4F91"
         rightAction={
           <button
             onClick={() => setNewBleetModal(true)}
             className="w-8 h-8 rounded-full bg-gradient-to-r from-pink-500 to-rose-600 flex items-center justify-center text-white shadow-lg shadow-pink-500/30 active:scale-90"
-            title="Compose Bleet"
+            title="Compose post"
           >
             <Plus size={16} />
           </button>
@@ -257,7 +257,7 @@ export const SocialApp: React.FC = () => {
       <GTAOSBottomSheet
         isOpen={Boolean(activeCommentsPost)}
         onClose={() => setActiveCommentsPost(null)}
-        title="Bleeter Replies"
+        title="Replies"
       >
         {activeCommentsPost && (
           <div className="space-y-4">

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Navigation,
   Compass,
@@ -39,10 +39,10 @@ import { GTAOSButton } from '../../os/components/GTAOSButton';
 import { GTAOSTabBar } from '../../os/components/GTAOSTabBar';
 import { GTAOSModal } from '../../os/components/GTAOSModal';
 import { MapCategory, MapLayerMode, MapLocation } from '../../types';
+import { api, type LeonidaMap } from '../../services/api';
 import {
   LEONIDA_REGIONS,
   REGION_CENTERS,
-  calculateAtlasDistance
 } from '../../data/mapsData';
 
 interface ClusterNode {
@@ -54,10 +54,47 @@ interface ClusterNode {
   count: number;
 }
 
-const MAP_DIMENSION = 1800; // Square coordinate canvas matching 40000x40000 Yanis v16 basemap
+const MAP_DIMENSION = 1800;
+const PREFIX = 'leonida:';
+const isCustom = (pin: MapLocation) => pin.id.startsWith('custom_loc_');
+const fromLegacyGrid = (x: number, y: number) => ({ x: (x * 200 + 384) / 327.68, y: (y * 200 + 4384) / 327.68 });
 
 export const LeonidaMapsApp: React.FC = () => {
-  const mapLocations = useOSStore((s) => s.mapLocations);
+  const savedLocations = useOSStore((s) => s.mapLocations);
+  const [catalog, setCatalog] = useState<LeonidaMap | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const mapLocations = useMemo(() => savedLocations.filter((pin) => pin.id.startsWith(PREFIX) || isCustom(pin))
+    .map((pin) => isCustom(pin) && !pin.grid ? { ...pin, ...fromLegacyGrid(pin.x, pin.y) } : pin), [savedLocations]);
+
+  useEffect(() => {
+    let active = true;
+    api.map().then((data) => {
+      if (!active) return;
+      const kinds = new Map(data.categories.map((kind) => [kind.key, kind]));
+      useOSStore.setState(({ mapLocations }) => {
+        const old = new Map(mapLocations.map((pin) => [pin.id, pin]));
+        const pins: MapLocation[] = data.pins.map((pin) => {
+          const id = PREFIX + pin.id;
+          const kind = kinds.get(pin.kind);
+          const category: MapCategory = pin.kind === 'hotel' || pin.kind === 'safehouse' ? 'safehouse'
+            : kind?.group === 'Crime' ? 'heist'
+            : kind?.group === 'Collectibles' ? 'collectible'
+            : kind?.group === 'Activities' ? 'activity'
+            : pin.kind === 'transport' ? 'transport'
+            : pin.kind === 'shop' ? 'garage' : 'property';
+          return {
+            id, category, sourceKind: pin.kind, name: pin.name, district: pin.area, description: pin.type || kind?.name,
+            x: pin.x * 100 / data.size, y: pin.y * 100 / data.size,
+            isFavorite: old.get(id)?.isFavorite, discovered: old.get(id)?.discovered,
+          };
+        });
+        return { mapLocations: [...mapLocations.filter((pin) => !pin.id.startsWith(PREFIX)), ...pins] };
+      });
+      setCatalog(data);
+    }).catch(() => { if (active) setLoadError(true); });
+    return () => { active = false; };
+  }, [loadAttempt]);
   const activeWaypoint = useOSStore((s) => s.activeWaypoint);
   const setWaypoint = useOSStore((s) => s.setWaypoint);
   const toggleFavoriteLocation = useOSStore((s) => s.toggleFavoriteLocation);
@@ -66,7 +103,7 @@ export const LeonidaMapsApp: React.FC = () => {
   const deleteLocation = useOSStore((s) => s.deleteLocation);
 
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<MapCategory>('all');
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedRegion, setSelectedRegion] = useState<string>('All Regions');
   const [isRegionDropdownOpen, setIsRegionDropdownOpen] = useState(false);
   const [isFilterBarOpen, setIsFilterBarOpen] = useState(true);
@@ -77,8 +114,24 @@ export const LeonidaMapsApp: React.FC = () => {
 
   // Zoom, Pan & 3D tilt controls
   // Initial center on Leonida state
-  const [zoomLevel, setZoomLevel] = useState<number>(0.95);
-  const [panOffset, setPanOffset] = useState({ x: -700, y: -450 });
+  const [zoomLevel, setZoomLevel] = useState<number>(0.5);
+  const [mapCenter, setMapCenter] = useState({ x: 39, y: 48 });
+  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const mapViewport = useRef<HTMLDivElement>(null);
+  const mapScale = MAP_DIMENSION * zoomLevel / 100;
+  const panOffset = {
+    x: viewport.width / 2 - mapCenter.x * mapScale,
+    y: viewport.height / 2 - mapCenter.y * mapScale,
+  };
+  useEffect(() => {
+    if (!mapViewport.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setViewport({ width, height });
+    });
+    observer.observe(mapViewport.current);
+    return () => observer.disconnect();
+  }, []);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [tilt3D, setTilt3D] = useState<number>(45);
@@ -113,32 +166,25 @@ export const LeonidaMapsApp: React.FC = () => {
 
   // Category filter tabs
   const categoryTabs = [
-    { id: 'all', label: 'All Markers' },
-    { id: 'safehouse', label: 'Safehouses & Hotels' },
-    { id: 'nightlife', label: 'Clubs & Bars' },
-    { id: 'garage', label: 'Chop Shops & Retail' },
-    { id: 'heist', label: 'Heists & Vaults' },
-    { id: 'weapons', label: 'Armory' },
-    { id: 'transport', label: 'Airports & Docks' },
-    { id: 'nature', label: 'Everglades & Keys' },
-    { id: 'police', label: 'Precincts' },
-    { id: 'collectible', label: 'Landmarks' },
-    { id: 'custom', label: 'My Pins' }
+    { id: 'all', label: 'All locations' },
+    { id: 'custom', label: 'My Pins' },
+    ...(catalog?.categories.map(({ key, name }) => ({ id: key, label: name })) ?? []),
   ];
 
   // Filtered locations
   const filteredLocations = useMemo(() => {
     return mapLocations.filter((loc) => {
-      const matchCat = selectedCategory === 'all' || loc.category === selectedCategory;
+      const matchCat = selectedCategory === 'all' || loc.sourceKind === selectedCategory || (selectedCategory === 'custom' && isCustom(loc));
       const matchRegion =
         selectedRegion === 'All Regions' || (loc.region && loc.region === selectedRegion);
       const matchSearch =
         search === '' ||
         loc.name.toLowerCase().includes(search.toLowerCase()) ||
+        (loc.description && loc.description.toLowerCase().includes(search.toLowerCase())) ||
         (loc.district && loc.district.toLowerCase().includes(search.toLowerCase())) ||
         (loc.realWorldAddress && loc.realWorldAddress.toLowerCase().includes(search.toLowerCase())) ||
         (loc.inGameAddress && loc.inGameAddress.toLowerCase().includes(search.toLowerCase()));
-      return matchCat && matchRegion && matchSearch;
+      return matchCat && (matchRegion || !loc.region) && matchSearch;
     });
   }, [mapLocations, selectedCategory, selectedRegion, search]);
 
@@ -146,18 +192,6 @@ export const LeonidaMapsApp: React.FC = () => {
   // FAST SPATIAL GRID CLUSTERING (like gtadb.net / IMG_8382)
   // ==========================================
   const clusters = useMemo<ClusterNode[]>(() => {
-    // If zoomed past 2.4x, show individual POI markers directly
-    if (zoomLevel >= 2.5) {
-      return filteredLocations.map((loc) => ({
-        id: loc.id,
-        isCluster: false,
-        x: loc.x,
-        y: loc.y,
-        locations: [loc],
-        count: 1
-      }));
-    }
-
     // Dynamic grid cell size (in percent) based on zoom level:
     // Low zoom -> large cell radius (produces 100-240 count bubbles)
     // High zoom -> small cell radius (expands clusters)
@@ -222,16 +256,11 @@ export const LeonidaMapsApp: React.FC = () => {
     if (!isDragging) return;
     const newX = e.clientX - dragStart.x;
     const newY = e.clientY - dragStart.y;
-    setPanOffset({ x: newX, y: newY });
-
-    // Update telemetry in GTADB coordinates
-    // Convert pan position to percentage, then to GTADB coordinates:
-    // gx = (pctX * 40000 / 100 - 32000) / 2
-    // gy = (24000 - pctY * 40000 / 100) / 2
-    const currentCenterPctX = ((-newX + 195) / (MAP_DIMENSION * zoomLevel)) * 100;
-    const currentCenterPctY = ((-newY + 350) / (MAP_DIMENSION * zoomLevel)) * 100;
-    const simGx = Math.round(((currentCenterPctX * 40000) / 100 - 32000) / 2);
-    const simGy = Math.round((24000 - (currentCenterPctY * 40000) / 100) / 2);
+    const currentCenterPctX = (viewport.width / 2 - newX) / mapScale;
+    const currentCenterPctY = (viewport.height / 2 - newY) / mapScale;
+    setMapCenter({ x: currentCenterPctX, y: currentCenterPctY });
+    const simGx = Math.round(currentCenterPctX * 32768 / 100 - 16384);
+    const simGy = Math.round(16384 - currentCenterPctY * 32768 / 100);
     setTelemetryCoords({ x: simGx, y: simGy, z: layerMode === 'topographic' ? 45 : 12 });
   };
 
@@ -267,10 +296,7 @@ export const LeonidaMapsApp: React.FC = () => {
     if (zoomLevel < 2.3) {
       const targetZoom = Math.min(2.8, zoomLevel + 0.65);
       setZoomLevel(targetZoom);
-      // Center the viewport on the clicked cluster
-      const targetX = 195 - (cluster.x / 100) * MAP_DIMENSION * targetZoom;
-      const targetY = 350 - (cluster.y / 100) * MAP_DIMENSION * targetZoom;
-      setPanOffset({ x: targetX, y: targetY });
+      setMapCenter({ x: cluster.x, y: cluster.y });
     } else {
       // If already zoomed in, open list of places inside this cluster
       setActiveCluster(cluster);
@@ -281,11 +307,13 @@ export const LeonidaMapsApp: React.FC = () => {
   const handleSelectRegion = (regionName: string) => {
     setSelectedRegion(regionName);
     setIsRegionDropdownOpen(false);
-    const center = REGION_CENTERS[regionName] || { x: 55, y: 50, zoom: 0.95 };
+    const oldCenter = REGION_CENTERS[regionName];
+    const center = regionName === 'All Regions' || !oldCenter ? { x: 39, y: 48, zoom: 0.5 } : {
+      ...fromLegacyGrid(oldCenter.x, oldCenter.y),
+      zoom: oldCenter.zoom,
+    };
     setZoomLevel(center.zoom);
-    const targetX = 195 - (center.x / 100) * MAP_DIMENSION * center.zoom;
-    const targetY = 350 - (center.y / 100) * MAP_DIMENSION * center.zoom;
-    setPanOffset({ x: targetX, y: targetY });
+    setMapCenter({ x: center.x, y: center.y });
   };
 
   // Center whole map
@@ -312,7 +340,8 @@ export const LeonidaMapsApp: React.FC = () => {
 
   const measurement = useMemo(() => {
     if (measurePointA && measurePointB) {
-      return calculateAtlasDistance(measurePointA, measurePointB);
+      const distance = Math.hypot(measurePointB.x - measurePointA.x, measurePointB.y - measurePointA.y) * 327.68;
+      return { meters: Math.round(distance), kilometers: (distance / 1000).toFixed(2) };
     }
     return null;
   }, [measurePointA, measurePointB]);
@@ -364,7 +393,7 @@ export const LeonidaMapsApp: React.FC = () => {
       {/* Top Header - GTA VI Leonida OS Style */}
       <GTAOSHeader
         title="LEONIDA ATLAS"
-        subtitle={`GTADB Yanis v16 • ${filteredLocations.length} POIs`}
+        subtitle={`${filteredLocations.length.toLocaleString()} locations`}
         rightAction={
           <div className="flex items-center space-x-1">
             <button
@@ -439,7 +468,7 @@ export const LeonidaMapsApp: React.FC = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search 2,091 Leonida landmarks..."
+              placeholder="Search Leonida locations…"
               className="w-full bg-[#181E3D] text-xs text-white placeholder-white/40 rounded-xl pl-8 pr-3 py-1.5 border border-white/10 focus:outline-none focus:border-pink-500/60"
             />
             {search && (
@@ -491,18 +520,20 @@ export const LeonidaMapsApp: React.FC = () => {
         {measureMode && measurement ? (
           <div className="flex items-center space-x-1.5 text-amber-300 font-bold">
             <span>
-              📏 {measurement.miles} mi ({measurement.km} km) • ~{measurement.drivingMinutes} min
+              {measurement.kilometers} km in game
             </span>
           </div>
         ) : measureMode ? (
           <span className="text-amber-400 font-bold animate-pulse">Tap 2 points to measure</span>
         ) : (
-          <span className="text-white/40">GTADB 7c3f8c2</span>
+          <span>{catalog ? <><a href={catalog.source.url} target="_blank" rel="noreferrer">Adapted from {catalog.source.name}</a> · <a href={catalog.source.licenseUrl} target="_blank" rel="noreferrer">{catalog.source.license}</a></> : 'Loading map data…'}</span>
         )}
+        {loadError && <button onClick={() => { setLoadError(false); setLoadAttempt(loadAttempt + 1); }}>Retry map</button>}
       </div>
 
       {/* Main Interactive Map Canvas Viewport */}
       <div
+        ref={mapViewport}
         className="relative flex-1 w-full h-full overflow-hidden cursor-grab active:cursor-grabbing bg-[#030611]"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -511,7 +542,7 @@ export const LeonidaMapsApp: React.FC = () => {
       >
         {/* Transformable Canvas Container with Zoom and Pan */}
         <div
-          className={`absolute inset-0 transition-transform duration-75 origin-center ${
+          className={`absolute inset-0 transition-transform duration-75 origin-top-left ${
             layerMode === '3d' ? 'perspective-[900px]' : ''
           }`}
           style={{
@@ -530,9 +561,10 @@ export const LeonidaMapsApp: React.FC = () => {
             className="relative select-none"
             style={{ width: `${MAP_DIMENSION}px`, height: `${MAP_DIMENSION}px` }}
           >
-            {/* The Actual Yanis v16 / GTADB Basemap Image */}
             <img
-              src="/gta-vi-ai-companion/maps/basemap.webp"
+              key={loadAttempt}
+              src={api.mapImage}
+              onError={() => setLoadError(true)}
               alt="GTA VI Leonida Atlas"
               className={`w-full h-full object-cover select-none pointer-events-none transition-all duration-300 ${
                 layerMode === 'satellite'
@@ -713,7 +745,7 @@ export const LeonidaMapsApp: React.FC = () => {
 
           {/* Zoom Out */}
           <button
-            onClick={() => setZoomLevel((z) => Math.max(0.6, z - 0.35))}
+            onClick={() => setZoomLevel((z) => Math.max(0.35, z - 0.35))}
             className="w-10 h-10 rounded-2xl bg-[#141833]/90 hover:bg-[#1C2247] border border-white/20 text-white flex items-center justify-center shadow-lg active:scale-95"
             title="Zoom Out"
           >
@@ -744,7 +776,7 @@ export const LeonidaMapsApp: React.FC = () => {
         <div className="space-y-4">
           <div className="p-3 rounded-2xl bg-cyan-950/30 border border-cyan-500/30 text-xs text-cyan-200">
             <span className="font-bold text-cyan-300">Community Cartography: </span>
-            Powered by genuine GTADB revision <code>7c3f8c2</code> / Yanis v16 mapping data. All 2,091 landmarks include verified in-game coordinates and real-world analogues.
+            Map locations use the Open GTA 6 Map coordinate grid and are maintained by community contributors.
           </div>
 
           {/* Regional Territory Breakdown */}
