@@ -1,13 +1,14 @@
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const web = fileURLToPath(new URL('../', import.meta.url));
 const command = process.argv[2];
-const sibling = resolve(web, '../native');
+const native = resolve(process.env.GTA_NATIVE_DIR || join(web, '../native'));
+const dist = join(web, 'dist');
+const release = join(web, 'scripts', 'phone-web-release.tar.gz');
 
 function run(program, args, cwd, env = process.env) {
   const result = spawnSync(program, args, { cwd, env, stdio: 'inherit' });
@@ -15,38 +16,34 @@ function run(program, args, cwd, env = process.env) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-function phoneSource() {
-  if (process.env.GTA_NATIVE_DIR) return resolve(process.env.GTA_NATIVE_DIR);
-  if (command === 'dev' && existsSync(join(sibling, 'pnpm-lock.yaml'))) return sibling;
+if (!['dev', 'build', 'release'].includes(command)) throw new Error('Expected dev, build, or release.');
 
-  const archive = join(web, 'scripts', 'phone-source.tar.gz');
-  const version = createHash('sha256').update(readFileSync(archive)).digest('hex');
-  const checkout = join(homedir(), '.cache', 'gta-phone-web', version.slice(0, 16));
-  const prepared = join(checkout, '.web-source-ready');
-  mkdirSync(checkout, { recursive: true });
-  if (!existsSync(prepared)) {
-    run('tar', ['-xzf', archive], checkout);
-    writeFileSync(prepared, version);
+if (command === 'build' && !process.env.GTA_NATIVE_DIR && !existsSync(join(native, 'pnpm-lock.yaml'))) {
+  // Reclaim the two build caches created by the previous cPanel scripts.
+  const cache = join(homedir(), '.cache', 'gta-phone-web');
+  for (const revision of ['c5c95c2d55c2c695', 'fd7c0463d3816779']) {
+    rmSync(join(cache, revision), { recursive: true, force: true });
   }
-  return checkout;
+  mkdirSync(dist, { recursive: true });
+  run('tar', ['-xzf', release, '-C', dist], web);
+  console.log('Unpacked the GTA VI Phone web release.');
+  process.exit(0);
 }
 
-if (command !== 'dev' && command !== 'build') throw new Error('Expected dev or build.');
-
-const native = phoneSource();
+if (!existsSync(join(native, 'pnpm-lock.yaml'))) throw new Error(`GTA VI Phone source was not found at ${native}. Set GTA_NATIVE_DIR to its checkout.`);
 const expo = join(native, 'node_modules', 'expo', 'bin', 'cli');
 if (!existsSync(expo)) {
   const { packageManager } = JSON.parse(readFileSync(join(native, 'package.json'), 'utf8'));
   run(process.execPath, [process.env.npm_execpath, 'exec', '--yes', '--package', packageManager, '--', 'pnpm', 'install', '--frozen-lockfile'], native);
 }
 
-const env = { ...process.env, EXPO_PUBLIC_GTA_WEB_BASE_PATH: command === 'build' ? '/gta-vi-ai-companion' : '' };
+const env = { ...process.env, EXPO_PUBLIC_GTA_WEB_BASE_PATH: command === 'dev' ? '' : '/gta-vi-ai-companion' };
 if (command === 'dev') {
   run(process.execPath, [expo, 'start', '--web', '--port', '3000', ...process.argv.slice(3)], native, env);
 } else {
-  const dist = join(web, 'dist');
   run(process.execPath, [expo, 'export', '--platform', 'web', '--max-workers', '2', '--output-dir', relative(native, dist)], native, env);
   for (const file of ['privacy.html', 'eula.html', 'delete-account.html', 'legal.css']) {
     copyFileSync(join(web, 'public', file), join(dist, file));
   }
+  if (command === 'release') run('tar', ['-czf', release, '-C', dist, '.'], web);
 }
