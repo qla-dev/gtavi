@@ -1,13 +1,12 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const web = fileURLToPath(new URL('../', import.meta.url));
 const command = process.argv[2];
-const revision = '567dbbdaf69e36c7c78ad14d6c4193654217ac47';
-const repository = 'https://github.com/qla-dev/gta-phone.git';
 const sibling = resolve(web, '../native');
 
 function run(program, args, cwd, env = process.env) {
@@ -18,18 +17,19 @@ function run(program, args, cwd, env = process.env) {
 
 function phoneSource() {
   if (process.env.GTA_NATIVE_DIR) return resolve(process.env.GTA_NATIVE_DIR);
-  if (existsSync(join(sibling, 'package.json')) && existsSync(join(sibling, 'pnpm-lock.yaml'))) return sibling;
+  if (command === 'dev' && existsSync(join(sibling, 'pnpm-lock.yaml'))) return sibling;
 
-  const checkout = join(homedir(), '.cache', 'gta-phone-web', revision);
+  const archive = join(web, 'scripts', 'phone-source.tar.gz');
   const patch = join(web, 'scripts', 'phone-web.patch');
+  const version = createHash('sha256').update(readFileSync(archive)).update(readFileSync(patch)).digest('hex');
+  const checkout = join(homedir(), '.cache', 'gta-phone-web', version.slice(0, 16));
+  const prepared = join(checkout, '.web-source-ready');
   mkdirSync(checkout, { recursive: true });
-  if (!existsSync(join(checkout, '.git'))) run('git', ['init', '--quiet'], checkout);
-  if (!existsSync(join(checkout, 'package.json'))) {
-    run('git', ['fetch', '--quiet', '--depth=1', repository, revision], checkout);
-    run('git', ['checkout', '--quiet', '--detach', revision], checkout);
+  if (!existsSync(prepared)) {
+    run('tar', ['-xzf', archive], checkout);
+    run('git', ['apply', patch], checkout);
+    writeFileSync(prepared, version);
   }
-  const applied = spawnSync('git', ['apply', '--reverse', '--check', patch], { cwd: checkout });
-  if (applied.status !== 0) run('git', ['apply', patch], checkout);
   return checkout;
 }
 
@@ -47,7 +47,7 @@ if (command === 'dev') {
   run(process.execPath, [expo, 'start', '--web', '--port', '3000', ...process.argv.slice(3)], native, env);
 } else {
   const dist = join(web, 'dist');
-  run(process.execPath, [expo, 'export', '--platform', 'web', '--output-dir', relative(native, dist)], native, env);
+  run(process.execPath, [expo, 'export', '--platform', 'web', '--max-workers', '2', '--output-dir', relative(native, dist)], native, env);
   for (const file of ['privacy.html', 'eula.html', 'delete-account.html', 'legal.css']) {
     copyFileSync(join(web, 'public', file), join(dist, file));
   }
