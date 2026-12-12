@@ -20,14 +20,12 @@ function phoneSource() {
   if (command === 'dev' && existsSync(join(sibling, 'pnpm-lock.yaml'))) return sibling;
 
   const archive = join(web, 'scripts', 'phone-source.tar.gz');
-  const patch = join(web, 'scripts', 'phone-web.patch');
-  const version = createHash('sha256').update(readFileSync(archive)).update(readFileSync(patch)).digest('hex');
+  const version = createHash('sha256').update(readFileSync(archive)).digest('hex');
   const checkout = join(homedir(), '.cache', 'gta-phone-web', version.slice(0, 16));
   const prepared = join(checkout, '.web-source-ready');
   mkdirSync(checkout, { recursive: true });
   if (!existsSync(prepared)) {
     run('tar', ['-xzf', archive], checkout);
-    run('git', ['apply', patch], checkout);
     writeFileSync(prepared, version);
   }
   return checkout;
