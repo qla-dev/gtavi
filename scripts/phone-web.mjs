@@ -26,6 +26,7 @@ if (command === 'build' && !process.env.GTA_NATIVE_DIR && !existsSync(join(nativ
   }
   mkdirSync(dist, { recursive: true });
   run('tar', ['-xzf', release, '-C', dist], web);
+  copyFileSync(join(web, 'app.htaccess'), join(dist, '.htaccess'));
   console.log('Unpacked the GTA VI Phone web release.');
   process.exit(0);
 }
@@ -45,5 +46,6 @@ if (command === 'dev') {
   for (const file of ['privacy.html', 'eula.html', 'delete-account.html', 'legal.css']) {
     copyFileSync(join(web, 'public', file), join(dist, file));
   }
+  copyFileSync(join(web, 'app.htaccess'), join(dist, '.htaccess'));
   if (command === 'release') run('tar', ['-czf', release, '-C', dist, '.'], web);
 }
