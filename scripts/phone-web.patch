@@ -1,0 +1,215 @@
+diff --git a/App.tsx b/App.tsx
+index 3443038..250d728 100644
+--- a/App.tsx
++++ b/App.tsx
+@@ -6,6 +6,8 @@ import * as Linking from 'expo-linking';
+ import {
+   DarkTheme,
+   NavigationContainer,
++  getPathFromState,
++  getStateFromPath,
+   type NavigationContainerRef,
+   type Theme,
+   type LinkingOptions,
+@@ -72,16 +74,31 @@ const usesLiquidGlass = canUseLiquidGlass();
+ 
+ const ACCENT = '#FF4F91';
+ const BG = '#0E0A22';
++const webBasePath = process.env.EXPO_PUBLIC_GTA_WEB_BASE_PATH;
++const transientParams = ['missionStart', 'customPin', 'ridePick', 'data'];
++
++function publicPath(path: string) {
++  const url = new URL(path, 'https://gta.qla.dev');
++  for (const name of transientParams) url.searchParams.delete(name);
++  return url.pathname + url.search;
++}
+ 
+ const linking: LinkingOptions<RootStackParamList> = {
+   prefixes: [Linking.createURL('/'), 'https://gta.qla.dev'],
++  ...(Platform.OS === 'web' ? {
++    getPathFromState: (state, options) => publicPath(getPathFromState(state, options)),
++    getStateFromPath: (path, options) => getStateFromPath(publicPath(path), options),
++  } : {}),
+   config: {
++    ...(Platform.OS === 'web' ? { path: webBasePath, initialRouteName: 'Home' as const } : {}),
+     screens: {
+       Home: '',
+       Garage: 'garage',
+       Properties: 'properties',
+       Maps: 'maps',
+       Cars: 'cars',
++      CarDetails: 'cars/:vehicleId',
++      PhoneTool: 'phone/:tool',
+       Progress: 'progress',
+       VICE: 'vice',
+       Contacts: 'contacts',
+@@ -287,7 +304,7 @@ export default function App() {
+               name="PhoneTool"
+               component={PhoneToolScreen}
+               options={({ route }) => ({
+-                title: PHONE_TOOL_TITLES[route.params.tool],
++                title: PHONE_TOOL_TITLES[route.params.tool] ?? 'Phone',
+                 headerTransparent: false,
+                 headerStyle: { backgroundColor: '#101828' },
+               })}
+diff --git a/app.config.ts b/app.config.ts
+index 394c3f7..87c8b51 100644
+--- a/app.config.ts
++++ b/app.config.ts
+@@ -32,6 +32,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
+ 
+   return {
+     ...config,
++    experiments: {
++      ...config.experiments,
++      baseUrl: process.env.EXPO_PUBLIC_GTA_WEB_BASE_PATH || undefined,
++    },
+     name: 'GTA VI Phone',
+     slug: 'gta-vi-phone',
+     ios: {
+diff --git a/src/screens/MapsScreen.tsx b/src/screens/MapsScreen.tsx
+index dd18437..a4af02a 100644
+--- a/src/screens/MapsScreen.tsx
++++ b/src/screens/MapsScreen.tsx
+@@ -9,7 +9,7 @@ import { api, type MapCatalog, type MapPin } from '../services/api';
+ import { useAppStore } from '../store/useAppStore';
+ import type { RootStackParamList } from '../types/navigation';
+ import { MAX_MAP_ZOOM, moveMapCamera, zoomMapCamera, type MapCamera, type MapPoint } from '../lib/mapCamera';
+-import { mapTileLevel, visibleMapTiles } from '../lib/mapTiles';
++import { mapTileLevel, OPEN_MAP_URL, visibleMapTiles } from '../lib/mapTiles';
+ import { MapPinIcon } from '../components/MapPinIcon';
+ import MapPlaceModal from '../components/MapPlaceModal';
+ import MapStreetLayer from '../components/MapStreetLayer';
+@@ -20,6 +20,7 @@ const CENTER = { x: 0, y: 0 };
+ // Open GTA 6 Map, CC BY 4.0. A bundled daytime overview remains visible while detail tiles load.
+ const BASEMAP = require('../../assets/leonida-day-overview.webp');
+ const PIN_COLOR = '#A3D9DC';
++const MAP_CREDIT = { name: 'Open GTA 6 Map', url: OPEN_MAP_URL, license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' };
+ 
+ export default function MapsScreen({ route, navigation }: NativeStackScreenProps<RootStackParamList, 'Maps'>) {
+   const insets = useSafeAreaInsets();
+@@ -157,8 +158,7 @@ export default function MapsScreen({ route, navigation }: NativeStackScreenProps
+   const filterKind = route.params?.filterKind;
+   const ridePoint = route.params?.ridePoint;
+   useEffect(() => {
+-    if (!catalog) return;
+-    const pin = missionStart?.pin ?? catalog.pins.find((item) => item.id === targetPin) ?? route.params?.customPin;
++    const pin = missionStart?.pin ?? catalog?.pins.find((item) => item.id === targetPin) ?? route.params?.customPin;
+     if (pin) focus(pin);
+   }, [targetPin, catalog, focus, route.params?.customPin, missionStart]);
+   useEffect(() => {
+@@ -176,6 +176,7 @@ export default function MapsScreen({ route, navigation }: NativeStackScreenProps
+   const waypoint = useMemo(() => activeWaypoint?.missionPin ?? catalog?.pins.find((pin) => pin.id === waypointId),
+     [catalog, waypointId, activeWaypoint?.missionPin]);
+   const selectedKind = selected && kinds.get(selected.kind);
++  const credit = catalog?.source ?? MAP_CREDIT;
+   const placeType = selected?.type;
+   const nearby = useMemo(() => placeType ? (catalog?.pins ?? []).filter((pin) => pin.type === placeType) : [], [catalog, placeType]);
+   const retry = () => {
+@@ -218,7 +219,7 @@ export default function MapsScreen({ route, navigation }: NativeStackScreenProps
+           setSize({ width: nativeEvent.layout.width, height: nativeEvent.layout.height });
+           measureViewport();
+         }} {...pan.panHandlers}>
+-        {catalog && scale > 0 && <>
++        {scale > 0 && <>
+           <Image key={loadAttempt} source={BASEMAP} onError={() => setImageError(true)} resizeMode="stretch" resizeMethod="scale"
+             pointerEvents="none" testID="map-basemap"
+             style={[s.position, { left, top, width: units * scale, height: units * scale }]} />
+@@ -327,12 +328,12 @@ export default function MapsScreen({ route, navigation }: NativeStackScreenProps
+             setSelected(null);
+           }
+         }} />}
+-      {catalog && <View style={[s.credit, { paddingBottom: Math.max(insets.bottom, 8) }]}>
++      <View style={[s.credit, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+         {ridePoint && !selected && <Text style={s.muted}>Tap a place or open a pin to pick your {ridePoint}.</Text>}
+-        <Text style={s.muted}>{camera.zoom.toFixed(1)}× · {catalog.pins.length.toLocaleString()} locations · Adapted from <Text accessibilityRole="link" style={s.link}
+-          onPress={() => void Linking.openURL(catalog.source.url)}>{catalog.source.name}</Text> · <Text accessibilityRole="link" style={s.link}
+-          onPress={() => void Linking.openURL(catalog.source.licenseUrl)}>{catalog.source.license}</Text></Text>
+-      </View>}
++        <Text style={s.muted}>{camera.zoom.toFixed(1)}× · {catalog && `${catalog.pins.length.toLocaleString()} locations · `}Adapted from <Text accessibilityRole="link" style={s.link}
++          onPress={() => void Linking.openURL(credit.url)}>{credit.name}</Text> · <Text accessibilityRole="link" style={s.link}
++          onPress={() => void Linking.openURL(credit.licenseUrl)}>{credit.license}</Text></Text>
++      </View>
+     </View>
+   );
+ }
+diff --git a/src/screens/ProgressScreen.tsx b/src/screens/ProgressScreen.tsx
+index 75b2d85..15026ac 100644
+--- a/src/screens/ProgressScreen.tsx
++++ b/src/screens/ProgressScreen.tsx
+@@ -1,5 +1,5 @@
+ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+-import { View, Text, FlatList, Modal, ScrollView, Pressable, ActivityIndicator, StyleSheet, Alert } from 'react-native';
++import { View, Text, FlatList, Modal, ScrollView, Pressable, ActivityIndicator, StyleSheet, Alert, Platform } from 'react-native';
+ import { useFocusEffect } from '@react-navigation/native';
+ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+ import { Ionicons } from '@expo/vector-icons';
+@@ -13,6 +13,20 @@ import { getMissionStart } from '../data/missionStarts';
+ type Props = NativeStackScreenProps<RootStackParamList, 'Progress'>;
+ const CHAPTERS = [1, 2, 3, 4, 5];
+ const STATUS_LABEL: Record<MissionStatus, string> = { not_started: 'Not started', in_progress: 'In progress', completed: 'Completed' };
++type MissionProgress = Pick<Mission, 'status' | 'progress_current' | 'done'>;
++const WEB_PROGRESS_KEY = 'gta_web_mission_progress';
++
++function loadWebProgress(): Record<string, MissionProgress> {
++  try {
++    const saved = localStorage.getItem(WEB_PROGRESS_KEY);
++    if (saved) return JSON.parse(saved) ?? {};
++    const legacy: unknown = JSON.parse(localStorage.getItem('gtavi_os_gta_vi_story_progress') ?? '[]');
++    return Array.isArray(legacy) ? Object.fromEntries(legacy.filter((slug) => typeof slug === 'string')
++      .map((slug) => [slug, { status: 'completed', progress_current: 0, done: true }])) : {};
++  } catch {
++    return {};
++  }
++}
+ 
+ export default function ProgressScreen(props: Props) {
+   const session = useAccount((state) => state.session);
+@@ -21,7 +35,14 @@ export default function ProgressScreen(props: Props) {
+ }
+ 
+ function ProgressContent({ navigation, route, token }: Props & { token?: string }) {
+-  const [missions, setMissions] = useState<Mission[]>([]);
++  const webGuest = Platform.OS === 'web' && !token;
++  const [catalog, setMissions] = useState<Mission[]>([]);
++  const [webProgress, setWebProgress] = useState(() => webGuest ? loadWebProgress() : {});
++  const [storageError, setStorageError] = useState(false);
++  const missions = useMemo(() => catalog.map((mission) => {
++    const progress = webProgress[mission.slug];
++    return progress ? { ...mission, ...progress, progress_current: progress.done ? mission.progress_total : progress.progress_current } : mission;
++  }), [catalog, webProgress]);
+   const [filter, setFilter] = useState<number | null>(null);
+   const [selectedId, setSelectedId] = useState<number | null>(route.params?.missionId ?? null);
+   const [detailsId, setDetailsId] = useState<number | null>(null);
+@@ -50,6 +71,21 @@ function ProgressContent({ navigation, route, token }: Props & { token?: string
+   useEffect(() => { if (route.params?.missionId) { setSelectedId(route.params.missionId); setFilter(null); } }, [route.params?.missionId]);
+ 
+   const save = async (mission: Mission, change: { status?: MissionStatus; progress_current?: number }) => {
++    if (webGuest) {
++      const progress = change.status === 'completed' ? mission.progress_total
++        : change.status === 'not_started' ? 0 : change.progress_current ?? mission.progress_current;
++      const done = progress >= mission.progress_total;
++      const status = done ? 'completed' : change.status ?? (progress > 0 ? 'in_progress' : 'not_started');
++      const updated = { ...webProgress, [mission.slug]: { progress_current: progress, done, status } };
++      try {
++        localStorage.setItem(WEB_PROGRESS_KEY, JSON.stringify(updated));
++        setWebProgress(updated);
++        setStorageError(false);
++      } catch {
++        setStorageError(true);
++      }
++      return;
++    }
+     if (!token) { setDetailsId(null); navigation.navigate('SignIn'); return; }
+     if (saving.current.has(mission.id)) return;
+     // A GET started before this write must not overwrite the saved response.
+@@ -87,7 +123,8 @@ function ProgressContent({ navigation, route, token }: Props & { token?: string
+               <Text style={s.percent}>{percent}%</Text></View>
+             <View style={s.track}><View style={[s.fill, { width: `${percent}%` }]} /></View>
+           </View>
+-          {!token && <Pressable style={s.signIn} onPress={() => navigation.navigate('SignIn')}><Ionicons name="cloud-outline" size={16} color="#00D4FF" /><Text style={s.signInText}>Sign in to save and sync your progress</Text><Ionicons name="chevron-forward" size={14} color="#00D4FF" /></Pressable>}
++          {!token && !webGuest && <Pressable style={s.signIn} onPress={() => navigation.navigate('SignIn')}><Ionicons name="cloud-outline" size={16} color="#00D4FF" /><Text style={s.signInText}>Sign in to save and sync your progress</Text><Ionicons name="chevron-forward" size={14} color="#00D4FF" /></Pressable>}
++          {storageError && <Text accessibilityRole="alert" style={s.errorText}>Could not save progress in this browser.</Text>}
+           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
+             {[null, ...CHAPTERS].map((chapter) => <Pressable key={chapter ?? 'all'} accessibilityRole="button"
+               accessibilityState={{ selected: filter === chapter }} style={[s.chip, filter === chapter && s.activeChip]}

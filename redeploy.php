@@ -102,10 +102,8 @@ $run = static function (string $command, string $cwd, callable $write): int {
 $npmCandidates = [
     '/opt/cpanel/ea-nodejs24/bin/npm',
     '/opt/cpanel/ea-nodejs22/bin/npm',
-    '/opt/cpanel/ea-nodejs20/bin/npm',
     '/opt/alt/alt-nodejs24/root/usr/bin/npm',
     '/opt/alt/alt-nodejs22/root/usr/bin/npm',
-    '/opt/alt/alt-nodejs20/root/usr/bin/npm',
     '/usr/local/bin/npm',
     '/usr/bin/npm',
 ];
@@ -130,7 +128,7 @@ foreach (array_unique($npmCandidates) as $candidate) {
 
 if ($npm === null) {
     $write("Could not find npm on this server.\n");
-    $write("Enable Node.js 20 or newer in cPanel, then run redeploy again.\n");
+    $write("Enable Node.js 22.13 or newer in cPanel, then run redeploy again.\n");
     exit(127);
 }
 
@@ -144,7 +142,6 @@ $publishHtaccess = escapeshellarg($publishDir.'/.htaccess');
 $commands = [
     ['label' => 'Cleaning untracked files', 'command' => 'git checkout -- . && git clean -fd'],
     ['label' => 'Pulling latest GTA VI code', 'command' => 'git pull --ff-only'],
-    ['label' => 'Installing dependencies', 'command' => $npmCommand.' install --no-audit --no-fund --legacy-peer-deps'],
     ['label' => 'Building GTA VI app', 'command' => $npmCommand.' run build'],
     ['label' => 'Deploying build output', 'command' => 'cp -af dist/. '.$publishTarget],
     ['label' => 'Installing .htaccess for SPA routing', 'command' => 'cp -f deploy.htaccess '.$publishHtaccess],

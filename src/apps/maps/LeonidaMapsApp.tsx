@@ -40,6 +40,7 @@ import { GTAOSTabBar } from '../../os/components/GTAOSTabBar';
 import { GTAOSModal } from '../../os/components/GTAOSModal';
 import { MapCategory, MapLayerMode, MapLocation } from '../../types';
 import { api, type LeonidaMap } from '../../services/api';
+import gtabaseIcons from '../../data/gtabaseMapIcons.json';
 import {
   LEONIDA_REGIONS,
   REGION_CENTERS,
@@ -58,6 +59,45 @@ const MAP_DIMENSION = 1800;
 const PREFIX = 'leonida:';
 const isCustom = (pin: MapLocation) => pin.id.startsWith('custom_loc_');
 const fromLegacyGrid = (x: number, y: number) => ({ x: (x * 200 + 384) / 327.68, y: (y * 200 + 4384) / 327.68 });
+
+const iconsByType: Partial<Record<string, string>> = gtabaseIcons.byType;
+const iconsByKind: Partial<Record<string, string>> = gtabaseIcons.byKind;
+const iconsByCustomCategory: Partial<Record<MapCategory, string>> = {
+  safehouse: 'game-icon-safehouse',
+  nightlife: 'game-icon-nightclub',
+  garage: 'game-icon-garage',
+  heist: 'game-icon-bank',
+  weapons: 'game-icon-weapon-spawn',
+  transport: 'game-icon-train-station',
+  collectible: 'game-icon-collectible-card',
+};
+const fallbackIcons: Partial<Record<MapCategory, typeof MapPin>> = {
+  safehouse: Home,
+  nightlife: Wine,
+  garage: Wrench,
+  heist: DollarSign,
+  weapons: Crosshair,
+  transport: Plane,
+  nature: Trees,
+  police: Shield,
+  collectible: Sparkles,
+};
+
+function MapIconImage({ icon, size }: { icon: string; size: number }) {
+  return <img src={import.meta.env.BASE_URL + 'maps/icons/gtabase/' + icon + '.webp'}
+    width={size} height={size} className="object-contain" alt="" draggable={false} />;
+}
+
+function LocationIcon({ location, size }: { location: MapLocation; size: number }) {
+  const { sourceKind, description, category } = location;
+  const type = description?.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').trim() ?? '';
+  const icon = sourceKind
+    ? (Object.hasOwn(iconsByType, type) ? iconsByType[type] : undefined)
+      ?? (Object.hasOwn(iconsByKind, sourceKind) ? iconsByKind[sourceKind] : undefined)
+    : iconsByCustomCategory[category];
+  const Fallback = fallbackIcons[category] ?? MapPin;
+  return icon ? <MapIconImage icon={icon} size={size} /> : <Fallback size={11} />;
+}
 
 export const LeonidaMapsApp: React.FC = () => {
   const savedLocations = useOSStore((s) => s.mapLocations);
@@ -168,7 +208,10 @@ export const LeonidaMapsApp: React.FC = () => {
   const categoryTabs = [
     { id: 'all', label: 'All locations' },
     { id: 'custom', label: 'My Pins' },
-    ...(catalog?.categories.map(({ key, name }) => ({ id: key, label: name })) ?? []),
+    ...(catalog?.categories.map(({ key, name }) => {
+      const icon = Object.hasOwn(iconsByKind, key) ? iconsByKind[key] : undefined;
+      return { id: key, label: name, icon: icon && <MapIconImage icon={icon} size={15} /> };
+    }) ?? []),
   ];
 
   // Filtered locations
@@ -347,32 +390,6 @@ export const LeonidaMapsApp: React.FC = () => {
   }, [measurePointA, measurePointB]);
 
   const discoveredCount = mapLocations.filter((l) => l.discovered).length;
-
-  // Icon selector for category pins
-  const getCategoryIcon = (cat: MapCategory) => {
-    switch (cat) {
-      case 'safehouse':
-        return <Home size={11} />;
-      case 'nightlife':
-        return <Wine size={11} />;
-      case 'garage':
-        return <Wrench size={11} />;
-      case 'heist':
-        return <DollarSign size={11} />;
-      case 'weapons':
-        return <Crosshair size={11} />;
-      case 'transport':
-        return <Plane size={11} />;
-      case 'nature':
-        return <Trees size={11} />;
-      case 'police':
-        return <Shield size={11} />;
-      case 'collectible':
-        return <Sparkles size={11} />;
-      default:
-        return <MapPin size={11} />;
-    }
-  };
 
   const categoryColors: Record<string, string> = {
     safehouse: '#FF4F91',
@@ -671,17 +688,12 @@ export const LeonidaMapsApp: React.FC = () => {
                     />
                   )}
 
-                  {/* Circular Pin Disc */}
                   <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-white transition-all duration-150 group-hover:scale-125 ${
-                      isSelected ? 'scale-130 ring-2 ring-white shadow-[0_0_15px_#fff]' : ''
+                    className={`w-7 h-7 rounded-full flex items-center justify-center transition-transform duration-150 group-hover:scale-125 ${
+                      isSelected ? 'scale-130 ring-2 ring-white' : ''
                     }`}
-                    style={{
-                      backgroundColor: pinColor,
-                      boxShadow: `0 0 12px ${pinColor}AA`
-                    }}
                   >
-                    <span className="text-white drop-shadow-md">{getCategoryIcon(loc.category)}</span>
+                    <span className="text-[#112531] drop-shadow-[0_0_2px_white]"><LocationIcon location={loc} size={24} /></span>
                   </div>
 
                   {/* Label ONLY shown on selection or when zoomed very close */}
@@ -888,7 +900,7 @@ export const LeonidaMapsApp: React.FC = () => {
                       className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-white/20"
                       style={{ backgroundColor: categoryColors[loc.category] || '#FF4F91' }}
                     >
-                      {getCategoryIcon(loc.category)}
+                      <LocationIcon location={loc} size={22} />
                     </div>
                     <div className="overflow-hidden">
                       <h4 className="text-xs font-bold text-white truncate">{loc.name}</h4>

@@ -1,20 +1,9 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+﻿# GTA VI Phone for web
 
-# Run and deploy your AI Studio app
+The web app uses the Expo screens and assets from GTA VI Phone. It connects to the same API for missions, the Leonida pin catalog, and vehicle data.
 
-This contains everything you need to run your app locally.
+Use Node.js 22.13+ or 24.3+ and Git. Run `npm run dev` to open the app at `http://localhost:3000/`. Run `npm run build` to export `dist` for the existing `/gta-vi-ai-companion/` deployment. With the web dependencies installed, `npm run preview` serves the export at `http://localhost:4173/gta-vi-ai-companion/`.
 
-View your app in AI Studio: https://ai.studio/apps/7c8d4dd2-1bd0-4efc-8e47-20b9dab6d672
+The build uses the sibling `native` checkout when present. Set `GTA_NATIVE_DIR` to use another local checkout. A standalone web checkout fetches the mobile revision pinned in `scripts/phone-web.mjs` and applies `scripts/phone-web.patch` in the user cache before exporting. Update the pin and patch together when releasing a newer mobile revision to the web. Expo dependencies are installed from the native lockfile.
 
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+The previous Vite app is available locally with `npm install` and `npm run dev:legacy`.
