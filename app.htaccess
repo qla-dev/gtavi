@@ -1,8 +1,10 @@
 Options -Indexes
 DirectoryIndex index.html
+DirectorySlash Off
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteOptions AllowNoSlash
 
   # Expo routes such as /maps can share a name with a legacy asset directory.
   RewriteCond %{REQUEST_FILENAME} -f
