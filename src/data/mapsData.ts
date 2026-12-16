@@ -46,7 +46,7 @@ export const REAL_GTADB_LANDMARKS: MapLocation[] = (realMarkersData as any[]).ma
   x: m.x,
   y: m.y,
   description: m.realWorldAddress
-    ? `GTA VI Community Landmark mapping to ${m.realWorldAddress}. Documented in GTADB atlas revision 7c3f8c2.`
+    ? `Community Landmark mapping to ${m.realWorldAddress}. Documented in GTADB atlas revision 7c3f8c2.`
     : `Leonida Point of Interest in ${m.district} (${m.inGameAddress}).`,
   image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=600&q=80',
   discovered: false,

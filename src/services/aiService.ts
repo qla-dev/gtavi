@@ -27,7 +27,7 @@ export class AIServiceAdapter {
     const q = query.toLowerCase();
 
     if (/car|vehicle|fast|supercar|speed/.test(q)) {
-      return `🏎️ **V.I.C.E. Fleet Intel — Fastest Rides in Vice City:**
+      return `🏎️ **Leonida AI Fleet Intel — Fastest Rides in Vice City:**
 - **Pegassi Infernus GTS ($1,450,000):** 215 MPH top speed, AWD grip.
 - **Grotti Cheetah Classic ($865,000):** Iconic mid-engine 80s supercar.
 - **Pfister Comet S2 Cabrio ($1,780,000):** Superior launch control.
@@ -57,7 +57,7 @@ export class AIServiceAdapter {
 - Chop Shop respray in Little Haiti drops heat instantly.`;
     }
 
-    return `⚡ **V.I.C.E. OS Dispatch:**
+    return `⚡ **Leonida AI OS Dispatch:**
 Analyzing Leonida satellite telemetry for: *"${query}"*...
 
 - **Sector Status:** Clear across Vice Beach and Downtown.

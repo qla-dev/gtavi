@@ -1,6 +1,6 @@
 {
-  "name": "GTA VI OS",
-  "description": "Fictional smartphone operating system inspired by GTA VI, Vice City, and Leonida.",
+  "name": "Leonida Phone",
+  "description": "Leonida Phone is an unofficial companion for GTA VI, developed by qla.dev. It is not affiliated with, endorsed by, or sponsored by Rockstar Games or Take-Two Interactive.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

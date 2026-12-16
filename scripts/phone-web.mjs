@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,11 +27,11 @@ if (command === 'build' && !process.env.GTA_NATIVE_DIR && !existsSync(join(nativ
   mkdirSync(dist, { recursive: true });
   run('tar', ['-xzf', release, '-C', dist], web);
   copyFileSync(join(web, 'app.htaccess'), join(dist, '.htaccess'));
-  console.log('Unpacked the GTA VI Phone web release.');
+  console.log('Unpacked the Leonida Phone web release.');
   process.exit(0);
 }
 
-if (!existsSync(join(native, 'pnpm-lock.yaml'))) throw new Error(`GTA VI Phone source was not found at ${native}. Set GTA_NATIVE_DIR to its checkout.`);
+if (!existsSync(join(native, 'pnpm-lock.yaml'))) throw new Error(`Leonida Phone source was not found at ${native}. Set GTA_NATIVE_DIR to its checkout.`);
 const expo = join(native, 'node_modules', 'expo', 'bin', 'cli');
 if (!existsSync(expo)) {
   const { packageManager } = JSON.parse(readFileSync(join(native, 'package.json'), 'utf8'));
@@ -43,9 +43,15 @@ if (command === 'dev') {
   run(process.execPath, [expo, 'start', '--web', '--port', '3000', ...process.argv.slice(3)], native, env);
 } else {
   run(process.execPath, [expo, 'export', '--platform', 'web', '--max-workers', '2', '--output-dir', relative(native, dist)], native, env);
-  for (const file of ['privacy.html', 'eula.html', 'delete-account.html', 'legal.css']) {
+  const index = join(dist, 'index.html');
+  const { description } = JSON.parse(readFileSync(join(web, 'metadata.json'), 'utf8'));
+  const content = description.replaceAll('&', '&amp;').replaceAll('\x22', '&quot;').replaceAll('<', '&lt;');
+  writeFileSync(index, readFileSync(index, 'utf8').replace('</head>', `  <meta name="description" content="${content}" />\n  </head>`));
+  for (const file of ['privacy.html', 'eula.html', 'delete-account.html', 'support.html', 'legal.css']) {
     copyFileSync(join(web, 'public', file), join(dist, file));
   }
+  mkdirSync(join(dist, 'assets'), { recursive: true });
+  copyFileSync(join(web, 'public', 'assets', 'leonida-phone.png'), join(dist, 'assets', 'leonida-phone.png'));
   copyFileSync(join(web, 'app.htaccess'), join(dist, '.htaccess'));
   if (command === 'release') run('tar', ['-czf', release, '-C', dist, '.'], web);
 }

@@ -36,14 +36,14 @@ export const SettingsApp: React.FC = () => {
       {/* Header */}
       <GTAOSHeader
         title="Settings"
-        subtitle="LeonidaOS 6.1 • iFruit 16 Pro"
+        subtitle="Leonida Phone 6.1 • iFruit 16 Pro"
         accentColor="#B7AFCB"
       />
 
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5 no-scrollbar">
         <div className="flex flex-col items-center gap-2 py-4">
-          <img src={`${import.meta.env.BASE_URL}assets/gta-phone-logo.png`} alt="GTA VI Phone logo" className="w-20 h-20 rounded-2xl" />
-          <span className="font-bold text-lg">GTA VI Phone</span>
+          <img src={`${import.meta.env.BASE_URL}assets/leonida-phone.png`} alt="Leonida Phone logo" className="w-20 h-20 rounded-2xl" />
+          <span className="font-bold text-lg">Leonida Phone</span>
         </div>
         {/* Leonida Driver's License / Outlaw Profile Card */}
         <div className="p-4 rounded-3xl bg-gradient-to-br from-[#221845] to-[#161030] border border-pink-500/30 shadow-xl relative overflow-hidden">
@@ -175,19 +175,12 @@ export const SettingsApp: React.FC = () => {
               <span className="font-semibold text-white">iFruit 16 Vice Pro Max</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-white/50">OS Version</span>
-              <span className="font-semibold text-pink-400 font-mono">LeonidaOS 6.1 (Build VC-2026)</span>
+              <span className="text-white/50">App</span>
+              <span className="font-semibold text-pink-400 font-mono">Leonida Phone</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-white/50">Network</span>
-              <span className="font-semibold text-cyan-300">ViceMobile 5G LTE</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-white/50">Rockstar Game Services</span>
-              <span className="font-semibold text-emerald-400 flex items-center space-x-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Connected</span>
-              </span>
+              <span className="text-white/50">Developer</span>
+              <span className="font-semibold text-cyan-300">qla.dev</span>
             </div>
           </div>
         </div>

@@ -44,7 +44,7 @@ export const PropertiesApp: React.FC = () => {
     <div className="relative w-full h-full flex flex-col bg-[#0C121E] text-white overflow-hidden select-none">
       {/* Header */}
       <GTAOSHeader
-        title="Dynasty 8 Real Estate"
+        title="Properties"
         subtitle={`Leonida Luxury Properties • Balance: $${bankBalance.toLocaleString()}`}
         accentColor="#10B981"
       />

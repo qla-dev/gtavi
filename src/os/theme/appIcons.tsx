@@ -247,7 +247,7 @@ export const GTAAppIconGraphic: React.FC<AppIconProps> = ({ id, size = 64, class
             </filter>
           </defs>
           <rect width="80" height="80" rx="20" fill="url(#ai_bg)" />
-          {/* Cybernetic V.I.C.E. Brain Core */}
+          {/* Cybernetic Leonida AI Brain Core */}
           <circle cx="40" cy="40" r="18" fill="url(#ai_orb)" filter="url(#ai_glow)" />
           <circle cx="40" cy="40" r="10" fill="#170629" />
           {/* Neural Ring Radiations */}
@@ -288,7 +288,7 @@ export const GTAAppIconGraphic: React.FC<AppIconProps> = ({ id, size = 64, class
           style={{ width: size, height: size }}
           className="rounded-2xl bg-gradient-to-br from-pink-500 to-indigo-600 flex items-center justify-center font-bold text-white"
         >
-          GTA
+          LP
         </div>
       );
   }

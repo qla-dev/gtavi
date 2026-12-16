@@ -127,7 +127,7 @@ export const NewsApp: React.FC = () => {
       {selectedArticle && (
         <div className="fixed inset-0 z-50 flex flex-col bg-[#140808] text-white overflow-hidden animate-in slide-in-from-right duration-200">
           <GTAOSHeader
-            title="Weazel News Wire"
+            title="News"
             subtitle={selectedArticle.category}
             showBack={true}
             onBack={() => setSelectedArticle(null)}

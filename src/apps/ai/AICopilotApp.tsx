@@ -19,7 +19,7 @@ export const AICopilotApp: React.FC = () => {
     {
       id: 'welcome_1',
       role: 'assistant',
-      content: `⚡ **V.I.C.E. ONLINE (LeonidaOS Cyber Tactical Engine)**
+      content: `⚡ **Leonida AI ONLINE (Independent game assistant)**
 
 Welcome back. All Leonida orbital satellites, police radio scanners, and underground chop-shop frequencies are locked onto your coordinates.
 
@@ -84,7 +84,7 @@ How can I assist your criminal empire today? Select a prompt below or type any t
     <div className="relative w-full h-full flex flex-col bg-[#0E0A22] text-white overflow-hidden select-none">
       {/* Header */}
       <GTAOSHeader
-        title="V.I.C.E. Copilot"
+        title="Leonida AI Copilot"
         subtitle="Virtual Intelligence Cyber Engine"
         accentColor="#9D67FF"
       />
@@ -100,7 +100,7 @@ How can I assist your criminal empire today? Select a prompt below or type any t
             >
               <div className="flex items-center space-x-2 mb-1 px-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-white/50">
-                  {isUser ? 'Jason / Lucia' : 'V.I.C.E. Core'}
+                  {isUser ? 'Jason / Lucia' : 'Leonida AI Core'}
                 </span>
                 <span className="text-[9px] text-white/30 font-mono">{m.timestamp}</span>
               </div>
@@ -121,7 +121,7 @@ How can I assist your criminal empire today? Select a prompt below or type any t
         {loading && (
           <div className="flex items-center space-x-2 text-xs text-purple-400 p-2 animate-pulse">
             <Sparkles size={14} className="animate-spin" />
-            <span>V.I.C.E. scanning Leonida satellite networks...</span>
+            <span>Leonida AI scanning Leonida satellite networks...</span>
           </div>
         )}
 
@@ -148,7 +148,7 @@ How can I assist your criminal empire today? Select a prompt below or type any t
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-          placeholder="Ask V.I.C.E. for heist routes, cars, coordinates..."
+          placeholder="Ask Leonida AI for heist routes, cars, coordinates..."
           className="flex-1 bg-[#100C26] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-purple-500/60"
         />
         <button

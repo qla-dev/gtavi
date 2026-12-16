@@ -141,8 +141,8 @@ $publishHtaccess = escapeshellarg($publishDir.'/.htaccess');
 
 $commands = [
     ['label' => 'Cleaning untracked files', 'command' => 'git checkout -- . && git clean -fd'],
-    ['label' => 'Pulling latest GTA VI code', 'command' => 'git pull --ff-only'],
-    ['label' => 'Building GTA VI app', 'command' => $npmCommand.' run build'],
+    ['label' => 'Pulling latest Leonida Phone code', 'command' => 'git pull --ff-only'],
+    ['label' => 'Building Leonida Phone', 'command' => $npmCommand.' run build'],
     ['label' => 'Deploying build output', 'command' => 'cp -af dist/. '.$publishTarget],
     ['label' => 'Installing .htaccess for SPA routing', 'command' => 'cp -f deploy.htaccess '.$publishHtaccess],
 ];

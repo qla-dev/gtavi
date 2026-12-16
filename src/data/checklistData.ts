@@ -65,7 +65,7 @@ export const INITIAL_CHECKLIST: ChecklistItem[] = [
     progress: 18,
     target: 20,
     completed: false,
-    reward: 'Exclusive Snapmatic Neon Filters'
+    reward: 'Exclusive Camera Neon Filters'
   },
   {
     id: 'chk_col_stunt_jumps',

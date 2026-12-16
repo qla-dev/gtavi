@@ -1,5 +1,5 @@
 /**
- * Web Audio API synthesizer for GTA VI OS UI audio effects.
+ * Web Audio API synthesizer for Leonida Phone UI audio effects.
  * Zero external audio file dependencies.
  */
 

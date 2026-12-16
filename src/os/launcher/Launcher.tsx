@@ -5,9 +5,9 @@ import { GTAOSAppIcon } from '../components/GTAOSAppIcon';
 import type { AppId } from '../../types';
 
 const APPS: { id: AppId; name: string }[] = [
-  { id: 'contacts', name: 'WhatUp' },
+  { id: 'contacts', name: 'Messages' },
   { id: 'snapmatic', name: 'Camera' },
-  { id: 'social', name: 'Snapmatic' },
+  { id: 'social', name: 'Community' },
   { id: 'news', name: 'News' },
   { id: 'settings', name: 'Settings' },
 ];

@@ -47,7 +47,7 @@ export const SocialApp: React.FC = () => {
     <div className="relative w-full h-full flex flex-col bg-[#0F0D24] text-white overflow-hidden select-none">
       {/* Header */}
       <GTAOSHeader
-        title="Snapmatic"
+        title="Community"
         subtitle="Vice City Trending Feed"
         accentColor="#FF4F91"
         rightAction={
@@ -73,7 +73,7 @@ export const SocialApp: React.FC = () => {
               <Plus size={20} />
             </div>
           </div>
-          <span className="text-[10px] font-semibold text-white/80">Add Bleet</span>
+          <span className="text-[10px] font-semibold text-white/80">New Post</span>
         </div>
 
         {/* Other character stories */}
@@ -219,7 +219,7 @@ export const SocialApp: React.FC = () => {
         </div>
       )}
 
-      {/* Compose Bleet Modal */}
+      {/* New Post Modal */}
       {newBleetModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in">
           <div className="w-full max-w-sm bg-[#1A1433] border border-pink-500/40 rounded-3xl p-5 shadow-2xl space-y-4">
@@ -246,7 +246,7 @@ export const SocialApp: React.FC = () => {
                 Cancel
               </GTAOSButton>
               <GTAOSButton variant="primary" size="sm" onClick={handlePublishBleet}>
-                Bleet It
+                Publish
               </GTAOSButton>
             </div>
           </div>

@@ -111,7 +111,7 @@ export const LockScreen: React.FC = () => {
           <button
             onClick={handleCamera}
             className="w-12 h-12 rounded-full bg-black/40 border border-white/20 text-white hover:bg-black/60 flex items-center justify-center backdrop-blur-xl active:scale-90 transition-all"
-            title="Quick Snapmatic"
+            title="Quick Camera"
           >
             <Camera size={20} />
           </button>

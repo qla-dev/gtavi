@@ -356,7 +356,7 @@ export const useOSStore = create<OSState>((set, get) => {
       if (!prop || prop.owned) return false;
       if (bankBalance < prop.price) {
         get().pushNotification({
-          title: 'Dynasty 8 Real Estate',
+          title: 'Properties',
           message: 'Mortgage rejected: Insufficient funds.',
           appId: 'properties'
         });
@@ -451,7 +451,7 @@ export const useOSStore = create<OSState>((set, get) => {
         likes: 1,
         commentsCount: 0,
         isLiked: true,
-        tags: ['#ViceCity', '#LeonidaOS']
+        tags: ['#ViceCity', '#LeonidaPhone']
       };
       set((state) => {
         const updated = [newPost, ...state.posts];
@@ -459,8 +459,8 @@ export const useOSStore = create<OSState>((set, get) => {
         return { posts: updated };
       });
       get().pushNotification({
-        title: 'Bleeter',
-        message: 'Your bleet has been published to the feed.',
+        title: 'Community',
+        message: 'Your post has been published to the feed.',
         appId: 'social'
       });
     },
@@ -579,7 +579,7 @@ export const useOSStore = create<OSState>((set, get) => {
         return { captures: updated };
       });
       get().pushNotification({
-        title: 'Snapmatic',
+        title: 'Camera',
         message: `Photo saved to album "${capture.album}"`,
         appId: 'snapmatic'
       });

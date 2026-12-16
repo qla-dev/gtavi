@@ -582,7 +582,7 @@ export const LeonidaMapsApp: React.FC = () => {
               key={loadAttempt}
               src={api.mapImage}
               onError={() => setLoadError(true)}
-              alt="GTA VI Leonida Atlas"
+              alt="Leonida Map"
               className={`w-full h-full object-cover select-none pointer-events-none transition-all duration-300 ${
                 layerMode === 'satellite'
                   ? 'brightness-90 contrast-125 saturate-125'
